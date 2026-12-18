@@ -16,7 +16,7 @@ The RUST ADOBE suite installs as AppImages under `~/Projects/AI/RUST ADOBE/<Name
 (`~/Desktop/AI/RUST ADOBE` is checked if the first is missing). Each AppImage holds two
 binaries: `usr/bin/<app>` (egui window) and `usr/bin/<app>-cli` (headless engine).
 
-`craft-bridge` (repo `craft-bridge-rs`, MIT OR Apache-2.0) is the only approved way to drive
+`craft-bridge` (repo `artbridge-rs`, MIT OR Apache-2.0) is the only approved way to drive
 them. It owns the per-app auth table, finds or writes tokens, connects to `127.0.0.1:<port>`
 only, and wraps the headless CLI. **Never drive these apps with GUI automation, xdotool, or
 screen coordinates.** Use the bridge or the control protocol.

@@ -1,13 +1,13 @@
 <div align="center">
 
-# craft-bridge-rs
+# artbridge-rs
 
-**The Rust bridge for the 19 RUST ADOBE (ArtCraft) apps — per-app auth adapters, loopback JSON-lines control client, headless `<app>-cli` wrapper, Hermes plugin, skill.**
+**The Rust bridge for the 19 installed design apps — per-app auth adapters, loopback JSON-lines control client, headless `<app>-cli` wrapper, Hermes plugin, skill.**
 
 [![Rust](https://img.shields.io/badge/rust-1.80%2B-orange?style=flat-square&logo=rust&logoColor=white)](https://www.rust-lang.org)
-[![CI](https://img.shields.io/github/actions/workflow/status/hunterlaidlawwork/craft-bridge-rs/ci.yml?branch=main&style=flat-square&label=CI)](https://github.com/hunterlaidlawwork/craft-bridge-rs/actions/workflows/ci.yml)
+[![CI](https://img.shields.io/github/actions/workflow/status/hunterlaidlawwork/artbridge-rs/ci.yml?branch=main&style=flat-square&label=CI)](https://github.com/hunterlaidlawwork/artbridge-rs/actions/workflows/ci.yml)
 [![license](https://img.shields.io/badge/license-MIT%20OR%20Apache--2.0-blue?style=flat-square)](#license)
-[![version](https://img.shields.io/badge/version-0.1.0-informational?style=flat-square)](https://github.com/hunterlaidlawwork/craft-bridge-rs/releases/latest)
+[![version](https://img.shields.io/badge/version-0.1.0-informational?style=flat-square)](https://github.com/hunterlaidlawwork/artbridge-rs/releases/latest)
 
 </div>
 
@@ -71,7 +71,7 @@ Everything is Rust: one binary per job, egui for GUIs, no Python/Node runtimes i
 | [announce-rs](https://github.com/hunterlaidlawwork/announce-rs) | release announcer for X and LinkedIn |
 | [oldpy-rs](https://github.com/hunterlaidlawwork/oldpy-rs) | parity smoke test |
 | [hermes-port-rs](https://github.com/hunterlaidlawwork/hermes-port-rs) | port a machine's prior AI setup into Hermes — scan, plan, safe apply, Rust rebuild plans |
-| [craft-bridge-rs](https://github.com/hunterlaidlawwork/craft-bridge-rs) | bridge and control client for the 19 RUST ADOBE apps |
+| [artbridge-rs](https://github.com/hunterlaidlawwork/artbridge-rs) | bridge and control client for 19 installed design apps |
 
 - **How it works together:** [HOW-IT-WORKS.md](https://github.com/hunterlaidlawwork/hermes-stack/blob/main/HOW-IT-WORKS.md)
 - **Stack manifest:** [stack.json](https://github.com/hunterlaidlawwork/hermes-stack/blob/main/stack.json) · stack version `0.1.0` · this part `craft-bridge-rs` synced from commit `1aa4cc0`

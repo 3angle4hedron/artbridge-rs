@@ -4,10 +4,10 @@ version = "0.1.0"
 edition = "2021"
 rust-version = "1.80"
 license = "MIT OR Apache-2.0"
-description = "Bridge, control client and headless CLI wrapper for the RUST ADOBE (ArtCraft) suite: per-app auth adapters, JSON-lines control protocol, Hermes plugin"
-repository = "https://github.com/hunterlaidlawwork/craft-bridge-rs"
+description = "Rust bridge, control client and headless CLI wrapper for 19 installed design apps: per-app auth adapters, JSON-lines control protocol, Hermes plugin"
+repository = "https://github.com/hunterlaidlawwork/artbridge-rs"
 readme = "README.md"
-keywords = ["artcraft", "control", "json-lines", "hermes", "cli"]
+keywords = ["design-tools", "control", "json-lines", "hermes", "cli"]
 categories = ["command-line-utilities"]
 
 [lib]

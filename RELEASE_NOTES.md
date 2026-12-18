@@ -1,6 +1,6 @@
-# craft-bridge-rs v0.1.0
+# artbridge-rs v0.1.0
 
-MIT OR Apache-2.0 Rust bridge for the 19 RUST ADOBE (ArtCraft) AppImages.
+MIT OR Apache-2.0 Rust bridge for 19 installed design app AppImages.
 
 - `craft-bridge apps [--json]` — inventory: version, AppImage path, control support, auth
   shape, port env, token env/path, roots, run API, CLI verbs.
