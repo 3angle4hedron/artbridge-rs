@@ -1,0 +1,12 @@
+{
+  "name": "rustadobe",
+  "label": "RUST ADOBE",
+  "description": "Drive the 19 RUST ADOBE (ArtCraft) apps through craft-bridge: inventory, control calls, methods, headless -cli",
+  "icon": "Palette",
+  "version": "0.1.0",
+  "tab": {
+    "path": "/rustadobe",
+    "hidden": true
+  },
+  "api": "plugin_api.py"
+}

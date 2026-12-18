@@ -1,0 +1,11 @@
+name: rustadobe
+version: 0.1.0
+description: "Drive the 19 RUST ADOBE (ArtCraft) apps through craft-bridge: inventory, loopback control calls with per-app auth, methods, headless -cli."
+author: craft-bridge contributors
+license: MIT OR Apache-2.0
+homepage: https://github.com/hunterlaidlawwork/craft-bridge-rs
+manifest_version: 2
+kind: standalone
+requires_hermes: ">=0.21.0"
+provides_tools: []
+provides_hooks: []

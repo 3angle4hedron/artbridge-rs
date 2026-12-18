@@ -1,0 +1,70 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  rust:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: rustup toolchain install stable --profile minimal --component clippy,rustfmt && rustup default stable
+      - uses: Swatinem/rust-cache@v2
+      - name: Format check
+        run: cargo fmt --all -- --check
+      - name: Clippy (deny warnings)
+        run: cargo clippy --locked --all-targets -- -D warnings
+      - name: Tests (unit + mock control server)
+        run: cargo test --locked
+      - name: Rustdoc (deny warnings)
+        run: cargo doc --locked --no-deps --document-private-items
+        env:
+          RUSTDOCFLAGS: -D warnings
+      - name: Release build
+        run: cargo build --release --locked --bin craft-bridge
+      - name: CLI version
+        run: test "$(target/release/craft-bridge --version)" = "craft-bridge $(sed -n 's/^version = "\(.*\)"/\1/p' Cargo.toml | head -n 1)"
+      - name: CLI help surfaces
+        run: |
+          target/release/craft-bridge apps --json | python3 -c 'import json,sys; d=json.load(sys.stdin); assert d["count"]==19, d["count"]'
+      - name: Shell syntax
+        run: sh -n install.sh
+      - name: Plugin tests
+        run: python3 -m unittest discover -s plugin/tests -p 'test_*.py'
+      - name: Skill + plugin shipped
+        run: |
+          test -f skills/rust-adobe/SKILL.md
+          test -f plugin/plugin.yaml
+          test -f plugin/dashboard/plugin_api.py
+          test -f plugin/dashboard/manifest.json
+          test -f docs/demiurge.md
+          test -f LICENSE-MIT
+          test -f LICENSE-APACHE
+
+  demo:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: rustup toolchain install stable --profile minimal && rustup default stable
+      - uses: Swatinem/rust-cache@v2
+      - name: Install into a temp prefix and run the installed binary
+        run: |
+          PREFIX="$RUNNER_TEMP/prefix" SKILLS_DIR="$RUNNER_TEMP/skills" HERMES_HOME="$RUNNER_TEMP/hermes" ./install.sh
+          "$RUNNER_TEMP/prefix/bin/craft-bridge" --version
+          test -f "$RUNNER_TEMP/skills/SKILL.md"
+          test -f "$RUNNER_TEMP/hermes/plugins/rustadobe/dashboard/plugin_api.py"
+
+  deny:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: EmbarkStudios/cargo-deny-action@v2
