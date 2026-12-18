@@ -153,5 +153,5 @@ CadCraft 0.21.0 on `:97` (port 4631): `ping` → pong, `control.methods` → 27,
   the file for `shot`.
 - LightCraft `--control` has no auth at all; do not leave it open on a shared machine.
 - SolidCraft/MailCraft control auth is not fully probed; `--auth` override exists for a reason.
-- `craft` (the older hub in `~/.local/bin/craft`) drives cached older `-cli` binaries. Use
-  `craft-bridge` for the installed suite; do not mix caches.
+- An older `craft` hub may drive cached older `-cli` binaries. Use `craft-bridge` for the
+  installed suite; do not mix caches.

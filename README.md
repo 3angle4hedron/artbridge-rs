@@ -161,8 +161,8 @@ tests/           control_mock.rs (mock server), real_probe.rs (ignored, Xvfb :97
   `photocraft`, `texturecraft`, `filmcraft`, `wordcraft`, …), [UCSLabs/mailcraft](https://github.com/UCSLabs/mailcraft)
   and [tangency-labs/solidcraft](https://github.com/tangency-labs/solidcraft). Each app's own
   licence and docs are authoritative for that app.
-- Protocol facts: the 2026-12-18 research pass in `incoming/rust-adobe/RUST-ADOBE-RESEARCH.md`
-  over the installed AppImages and the repos' `docs/control-protocol.md`.
+- Protocol facts: a 2026-12-18 probe pass over the installed AppImages and the repos'
+  `docs/control-protocol.md`.
 - Prior art on the same machine: the `craft` hub (`~/.local/bin/craft`) and the `craft-suite` /
   `artcraft-cli-automation` skills. This bridge targets the installed AppImages directly and
   does not touch that cache.
