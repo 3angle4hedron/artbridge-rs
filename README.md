@@ -13,7 +13,7 @@
 
 ---
 
-## What this part is
+## About
 
 **What:** Rust CLI (`craft-bridge`) plus a Hermes plugin (`rustadobe`) and one skill. It knows the
 19 installed ArtCraft apps (anicraft … wordcraft): where their AppImages live, how each one
@@ -97,6 +97,32 @@ craft-bridge cli texturecraft -- info model.glb
 craft-bridge cli pdfcraft -- info doc.pdf
 craft-bridge cli craft-anything -- commands
 ```
+
+## Install
+
+```sh
+sh install.sh                     # cargo build (or release download), installs ~/.local/bin/craft-bridge, the skill and the Hermes plugin
+cargo install --path . --locked   # binary only, no plugin/skill
+```
+
+`PREFIX` overrides `~/.local`, `SKILLS_DIR` the skill folder, `HERMES_HOME` `~/.hermes`;
+`--no-plugin` skips the Hermes plugin.
+
+## Requirements
+
+- Rust 1.80+ and cargo to build; `install.sh` downloads the Linux x86_64 release binary when cargo
+  is unavailable or the build fails.
+- The 19 design apps installed as AppImages (`craft-bridge apps` prints what it finds and where).
+- A display for `open`/`shot` (a real `:0` or Xvfb); `cli` and the control calls need no display.
+- Hermes only for the plugin and skill.
+
+## Tests
+
+```sh
+cargo test --locked               # unit tests plus the mock control server; real-probe tests skip when the apps are absent
+```
+
+CI (`.github/workflows/ci.yml`) runs the same `cargo test --locked` on Linux.
 
 ## The auth table
 
