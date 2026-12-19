@@ -1,5 +1,7 @@
 <div align="center">
 
+<img src="docs/hero.svg" width="1200" alt="artbridge-rs — Rust bridge for 19 installed design apps">
+
 # artbridge-rs
 
 **The Rust bridge for the 19 installed design apps — per-app auth adapters, loopback JSON-lines control client, headless `<app>-cli` wrapper, Hermes plugin, skill.**
