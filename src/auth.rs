@@ -1,7 +1,10 @@
 //! Auth primitives: HMAC-SHA256 challenge proofs, token files (0600), token discovery.
 
 use std::fs::{self, OpenOptions};
-use std::io::{Read, Write};
+#[cfg(unix)]
+use std::io::Read;
+use std::io::Write;
+#[cfg(unix)]
 use std::os::unix::fs::{OpenOptionsExt, PermissionsExt};
 use std::path::{Path, PathBuf};
 
@@ -62,12 +65,20 @@ pub fn proofs_equal(a: &str, b: &str) -> bool {
     diff == 0
 }
 
-/// Random lowercase hex from `/dev/urandom` (no rand dependency).
+/// Random lowercase hex from the OS CSPRNG (`/dev/urandom` on unix, `getrandom` elsewhere).
 pub fn random_hex(bytes: usize) -> Result<String, BridgeError> {
     let mut buf = vec![0u8; bytes];
-    let mut f = fs::File::open("/dev/urandom")
-        .map_err(|e| BridgeError::Io(format!("open /dev/urandom: {e}")))?;
-    f.read_exact(&mut buf).map_err(|e| BridgeError::Io(format!("read /dev/urandom: {e}")))?;
+    #[cfg(unix)]
+    {
+        let mut f = fs::File::open("/dev/urandom")
+            .map_err(|e| BridgeError::Io(format!("open /dev/urandom: {e}")))?;
+        f.read_exact(&mut buf).map_err(|e| BridgeError::Io(format!("read /dev/urandom: {e}")))?;
+    }
+    #[cfg(not(unix))]
+    {
+        getrandom::getrandom(&mut buf)
+            .map_err(|e| BridgeError::Io(format!("getrandom: {e}")))?;
+    }
     Ok(hex::encode(buf))
 }
 
@@ -106,18 +117,20 @@ pub fn write_token_file(path: &Path, token: &str) -> Result<(), BridgeError> {
     if let Some(parent) = path.parent() {
         fs::create_dir_all(parent)
             .map_err(|e| BridgeError::Io(format!("mkdir {}: {e}", parent.display())))?;
+        #[cfg(unix)]
         let _ = fs::set_permissions(parent, fs::Permissions::from_mode(0o700));
     }
-    let mut f = OpenOptions::new()
-        .create(true)
-        .write(true)
-        .truncate(true)
-        .mode(0o600)
+    let mut opts = OpenOptions::new();
+    opts.create(true).write(true).truncate(true);
+    #[cfg(unix)]
+    opts.mode(0o600);
+    let mut f = opts
         .open(path)
         .map_err(|e| BridgeError::Io(format!("open {}: {e}", path.display())))?;
     writeln!(f, "{token}")
         .map_err(|e| BridgeError::Io(format!("write {}: {e}", path.display())))?;
     // Existing files keep their old mode through OpenOptions; force 0600.
+    #[cfg(unix)]
     fs::set_permissions(path, fs::Permissions::from_mode(0o600))
         .map_err(|e| BridgeError::Io(format!("chmod {}: {e}", path.display())))?;
     Ok(())

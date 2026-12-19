@@ -2,6 +2,7 @@
 
 use std::fs::{self, OpenOptions as FsOpenOptions};
 use std::net::{SocketAddr, TcpStream};
+#[cfg(unix)]
 use std::os::unix::process::CommandExt;
 use std::path::{Path, PathBuf};
 use std::process::{Command, Stdio};
@@ -215,6 +216,7 @@ pub fn open_app(
         cmd.env("TMPDIR", &env.tmpdir);
     }
     // Detach: own process group, never ties the caller's terminal to the window.
+    #[cfg(unix)]
     cmd.process_group(0);
     let child =
         cmd.spawn().map_err(|e| BridgeError::Io(format!("spawn {}: {e}", binary.display())))?;
