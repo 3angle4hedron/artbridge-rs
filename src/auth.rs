@@ -376,13 +376,21 @@ mod tests {
         let (env, base) = tmp_env("tokfile");
         let p = env.cache_dir.join("tokens/cadcraft-4601.token");
         write_token_file(&p, "abc123").unwrap();
-        let mode = fs::metadata(&p).unwrap().permissions().mode() & 0o777;
-        assert_eq!(mode, 0o600);
+        #[cfg(unix)]
+        {
+            use std::os::unix::fs::PermissionsExt;
+            let mode = fs::metadata(&p).unwrap().permissions().mode() & 0o777;
+            assert_eq!(mode, 0o600);
+        }
         assert_eq!(read_token_file(&p).unwrap(), "abc123");
         // Re-writing keeps 0600 and replaces content.
         write_token_file(&p, "def456").unwrap();
         assert_eq!(read_token_file(&p).unwrap(), "def456");
-        assert_eq!(fs::metadata(&p).unwrap().permissions().mode() & 0o777, 0o600);
+        #[cfg(unix)]
+        {
+            use std::os::unix::fs::PermissionsExt;
+            assert_eq!(fs::metadata(&p).unwrap().permissions().mode() & 0o777, 0o600);
+        }
         let _ = fs::remove_dir_all(base);
     }
 
