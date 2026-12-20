@@ -1,0 +1,77 @@
+# args<TAB>exit<TAB>expected stdout with \n escapes
+auth-shape auto	0	auto\n
+auth-shape AUTO	0	auto\n
+auth-shape token	0	token\n
+auth-shape TOKEN	0	token\n
+auth-shape key	0	key\n
+auth-shape frame	0	auth-frame\n
+auth-shape auth-frame	0	auth-frame\n
+auth-shape auth_frame	0	auth-frame\n
+auth-shape challenge	0	challenge\n
+auth-shape hmac	0	challenge\n
+auth-shape none	0	none\n
+auth-shape bogus	2	ERR unknown --auth bogus; use auto|token|key|frame|challenge|none\n
+candidates token	0	token auth-frame challenge\n
+candidates key	0	key auth-frame challenge\n
+candidates frame	0	auth-frame challenge token\n
+candidates auth-frame	0	auth-frame challenge token\n
+candidates auth_frame	0	auth-frame challenge token\n
+candidates challenge	0	challenge auth-frame token\n
+candidates hmac	0	challenge auth-frame token\n
+candidates none	0	none\n
+candidates unknown	0	challenge auth-frame token none\n
+candidates bogus	2	ERR bad_shape\n
+needs-token token auto	0	1\n
+needs-token key auto	0	1\n
+needs-token auth-frame auto	0	1\n
+needs-token challenge auto	0	1\n
+needs-token none auto	0	0\n
+needs-token unknown auto	0	0\n
+needs-token token none	0	0\n
+needs-token challenge none	0	0\n
+needs-token challenge token	0	1\n
+needs-token none token	0	0\n
+needs-token bogus auto	2	ERR bad_shape\n
+needs-token token bogus	2	ERR bad_forced\n
+needs-token token unknown	2	ERR bad_forced\n
+classify-error unauthorized: missing token	0	unauthorized\n
+classify-error authenticate first: auth	0	unauthorized\n
+classify-error authentication required	0	unauthorized\n
+classify-error authentication failed	0	unauthorized\n
+classify-error already authenticated	0	unauthorized\n
+classify-error unknown method `hello`	0	unknown-method\n
+classify-error screenshot 2 timed out	0	app\n
+classify-error UNAUTHORIZED and unknown method	0	unauthorized\n
+is-auth-error unauthorized	0	1\n
+is-auth-error Authentication Required	0	1\n
+is-auth-error unknown method	0	0\n
+is-unknown-method unknown method `x`	0	1\n
+is-unknown-method unauthorized	0	0\n
+challenge-message photocraft-control-v1 server aa bb	0	photocraft-control-v1 server\naa\nbb\n
+challenge-message label client nonce1 nonce2	0	label client\nnonce1\nnonce2\n
+clean-token abc	0	abc\n
+clean-token "abc"	0	abc\n
+clean-token 'x'	0	x\n
+run-api command-run	0	command.run\n
+run-api command.run	0	command.run\n
+run-api engine-execute	0	engine.execute\n
+run-api engine.execute	0	engine.execute\n
+run-api try	0	command.run\n
+run-api bogus	2	ERR bad_api\n
+run-api-fallback try unknown-method	0	engine.execute\n
+run-api-fallback try app	0	-\n
+run-api-fallback try unauthorized	0	-\n
+run-api-fallback command-run unknown-method	0	-\n
+run-api-fallback engine-execute unknown-method	0	-\n
+run-api-fallback try bogus	2	ERR bad_class\n
+run-api-fallback bogus app	2	ERR bad_api\n
+looks-like-base64 short	0	0\n
+looks-like-base64 iVBORw0KGgoAAAA	0	0\n
+looks-like-base64 iVBORw0KGgoAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA	0	1\n
+looks-like-base64 XXXXAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA	0	0\n
+version-from-filename cadcraft cadcraft-1.2.3-linux-x86_64.AppImage	0	1.2.3\n
+version-from-filename cadcraft cadcraft-1.2.3.AppImage	0	1.2.3\n
+version-from-filename cadcraft other-1.2.3.AppImage	0	-\n
+version-from-filename cadcraft cadcraft-.AppImage	0	-\n
+auth-shape	2	usage: craft-bridge-policy <auth-shape VALUE|candidates SHAPE|needs-token SHAPE FORCED|classify-error MESSAGE|is-auth-error MESSAGE|is-unknown-method MESSAGE|challenge-message LABEL ROLE CLIENT SERVER|clean-token RAW|run-api API|run-api-fallback API CLASS|looks-like-base64 TEXT|version-from-filename NAME FILE|selftest>\n
+bogus	2	usage: craft-bridge-policy <auth-shape VALUE|candidates SHAPE|needs-token SHAPE FORCED|classify-error MESSAGE|is-auth-error MESSAGE|is-unknown-method MESSAGE|challenge-message LABEL ROLE CLIENT SERVER|clean-token RAW|run-api API|run-api-fallback API CLASS|looks-like-base64 TEXT|version-from-filename NAME FILE|selftest>\n

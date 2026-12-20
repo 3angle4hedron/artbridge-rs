@@ -1,0 +1,17 @@
+[package]
+name = "craft-bridge-policy-twin"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.80"
+license = "MIT OR Apache-2.0"
+description = "Pure-Rust twin of the craft-bridge Rattle policy core (differential oracle)"
+publish = false
+
+[[bin]]
+name = "craft-bridge-policy-twin"
+path = "src/main.rs"
+
+[profile.release]
+strip = true
+lto = "thin"
+opt-level = 3

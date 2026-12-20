@@ -15,6 +15,10 @@ pub mod launch;
 pub mod protocol;
 pub mod state;
 
+/// Pure decision core shared with the Rattle port (`rattle/core/src/agent_policy.rt`).
+#[path = "../rattle/twin/src/policy.rs"]
+pub mod policy;
+
 pub use apps::{find_app, locate_all, locate_app, AppSpec, AuthShape, Env, Roots, TokenSource};
 pub use client::Client;
 pub use protocol::{BridgeError, Reply};
@@ -46,17 +50,17 @@ pub fn resolve_port(spec: &AppSpec, env: &Env, explicit: Option<u16>) -> u16 {
 
 /// Parse an `--auth` override.
 pub fn parse_auth_shape(value: &str) -> Result<Option<AuthShape>, BridgeError> {
-    let v = value.trim().to_ascii_lowercase();
-    match v.as_str() {
-        "" | "auto" => Ok(None),
-        "token" => Ok(Some(AuthShape::TopLevelToken { field: "token" })),
-        "key" => Ok(Some(AuthShape::TopLevelToken { field: "key" })),
-        "frame" | "auth-frame" | "auth_frame" => Ok(Some(AuthShape::AuthFrame)),
-        "challenge" | "hmac" => Ok(Some(AuthShape::Challenge)),
-        "none" => Ok(Some(AuthShape::None)),
-        other => Err(BridgeError::Config(format!(
-            "unknown --auth {other}; use auto|token|key|frame|challenge|none"
-        ))),
+    match policy::auth_shape(value) {
+        Ok(label) => Ok(match label.as_str() {
+            "auto" => None,
+            "token" => Some(AuthShape::TopLevelToken { field: "token" }),
+            "key" => Some(AuthShape::TopLevelToken { field: "key" }),
+            "auth-frame" => Some(AuthShape::AuthFrame),
+            "challenge" => Some(AuthShape::Challenge),
+            "none" => Some(AuthShape::None),
+            _ => None,
+        }),
+        Err(message) => Err(BridgeError::Config(message)),
     }
 }
 
@@ -85,9 +89,8 @@ pub fn find_screenshot_base64(value: &serde_json::Value) -> Option<String> {
 }
 
 fn looks_like_base64(s: &str) -> bool {
-    let trimmed = s.trim();
     // iVBORw0KGgo = PNG magic in base64 for every PNG payload.
-    trimmed.len() > 64 && trimmed.starts_with("iVBORw0KGgo")
+    policy::looks_like_base64(s)
 }
 
 #[cfg(test)]

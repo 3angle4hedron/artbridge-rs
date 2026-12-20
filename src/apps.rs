@@ -40,18 +40,20 @@ impl AuthShape {
 
     /// Shapes to try, in order, for a live connection. `None` means "try unauthenticated".
     pub fn candidates(self) -> Vec<AuthShape> {
-        let token = AuthShape::TopLevelToken { field: "token" };
-        match self {
-            AuthShape::Challenge => vec![AuthShape::Challenge, AuthShape::AuthFrame, token],
-            AuthShape::AuthFrame => vec![AuthShape::AuthFrame, AuthShape::Challenge, token],
-            AuthShape::TopLevelToken { .. } => {
-                vec![self, AuthShape::AuthFrame, AuthShape::Challenge]
-            }
-            AuthShape::None => vec![AuthShape::None],
-            AuthShape::Unknown => {
-                vec![AuthShape::Challenge, AuthShape::AuthFrame, token, AuthShape::None]
+        let labels = crate::policy::candidates(self.label()).unwrap_or_default();
+        let mut out = Vec::new();
+        for label in labels.split(' ') {
+            match label {
+                "token" => out.push(AuthShape::TopLevelToken { field: "token" }),
+                "key" => out.push(AuthShape::TopLevelToken { field: "key" }),
+                "auth-frame" => out.push(AuthShape::AuthFrame),
+                "challenge" => out.push(AuthShape::Challenge),
+                "none" => out.push(AuthShape::None),
+                "unknown" => out.push(AuthShape::Unknown),
+                _ => {}
             }
         }
+        out
     }
 }
 
@@ -453,15 +455,7 @@ pub struct Located {
 
 /// Version parsed from `<app>-<ver>-linux-x86_64.AppImage`.
 pub fn version_from_filename(name: &str, file_name: &str) -> Option<String> {
-    let prefix = format!("{name}-");
-    let rest = file_name.strip_prefix(&prefix)?;
-    let rest =
-        rest.strip_suffix("-linux-x86_64.AppImage").or_else(|| rest.strip_suffix(".AppImage"))?;
-    if rest.is_empty() {
-        None
-    } else {
-        Some(rest.to_string())
-    }
+    crate::policy::version_from_filename(name, file_name)
 }
 
 /// Find the AppImage for one app under the apps directory.

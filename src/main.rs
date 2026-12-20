@@ -175,10 +175,11 @@ fn resolve_session(app: &str, common: &Common) -> Result<Session, BridgeError> {
         Some(t) => Some(t.trim().to_string()),
         None => discover_token(spec, port, &env, common.token_file.as_deref()).map(|t| t.token),
     };
-    let needs_token = matches!(
-        spec.auth,
-        AuthShape::TopLevelToken { .. } | AuthShape::AuthFrame | AuthShape::Challenge
-    ) && forced != Some(AuthShape::None);
+    let needs_token = craft_bridge::policy::needs_token(
+        spec.auth.label(),
+        forced.map(|shape| shape.label()).unwrap_or("auto"),
+    )
+    .unwrap_or(false);
     if token.is_none() && needs_token {
         return Err(BridgeError::Config(format!(
             "no control token for {} on port {port} (looked at env, bridge state/cache and the app's token file); \

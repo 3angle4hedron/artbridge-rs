@@ -1,0 +1,248 @@
+//! CLI for the craft-bridge pure policy core.
+//! Built with `rattle build --unproved` (see build.sh); emits static x86-64 Linux.
+//! The Rust twin `twin/target/release/craft-bridge-policy-twin` answers every command identically.
+
+#![dialect(Rust)]
+
+mod agent_policy;
+
+use std::env;
+use std::io::{self, Write};
+use std::process::ExitCode;
+
+const USAGE: &str = "usage: craft-bridge-policy <auth-shape VALUE|candidates SHAPE|needs-token SHAPE FORCED|classify-error MESSAGE|is-auth-error MESSAGE|is-unknown-method MESSAGE|challenge-message LABEL ROLE CLIENT SERVER|clean-token RAW|run-api API|run-api-fallback API CLASS|looks-like-base64 TEXT|version-from-filename NAME FILE|selftest>\n";
+
+fn print_usage(out: &mut io::Stdout) -> io::Result<()> {
+    out.write_all(USAGE.as_bytes())?;
+    out.flush()
+}
+
+fn write_line(out: &mut io::Stdout, text: &str) -> io::Result<()> {
+    out.write_all(text.as_bytes())?;
+    out.write_all(b"\n")?;
+    out.flush()
+}
+
+fn args_ascii(args: &Vec<String>, start: usize) -> bool {
+    let mut i = start;
+    while i < args.len() {
+        for c in args[i].chars() {
+            if (c as u32) >= 128 {
+                return false;
+            }
+        }
+        i += 1;
+    }
+    true
+}
+
+fn join_from(args: &Vec<String>, start: usize) -> String {
+    let mut out = String::new();
+    let mut i = start;
+    while i < args.len() {
+        if i > start {
+            out.push(' ');
+        }
+        out.push_str(args[i].as_str());
+        i += 1;
+    }
+    out
+}
+
+fn print_err(out: &mut io::Stdout, msg: &str) -> io::Result<()> {
+    let line = format!("ERR {}", msg);
+    write_line(out, line.as_str())
+}
+
+fn main() -> io::Result<ExitCode> {
+    let args: Vec<String> = env::args().collect();
+    let mut out = io::stdout();
+    if args.len() < 2 {
+        print_usage(&mut out)?;
+        return Ok(ExitCode::from(2));
+    }
+    if !args_ascii(&args, 1) {
+        write_line(&mut out, "ERR non_ascii")?;
+        return Ok(ExitCode::from(2));
+    }
+    let cmd = args[1].as_str();
+    if cmd == "auth-shape" {
+        if args.len() != 3 {
+            print_usage(&mut out)?;
+            return Ok(ExitCode::from(2));
+        }
+        match agent_policy::auth_shape(args[2].as_str()) {
+            Ok(v) => {
+                write_line(&mut out, v.as_str())?;
+                Ok(ExitCode::SUCCESS)
+            }
+            Err(e) => {
+                print_err(&mut out, e.as_str())?;
+                Ok(ExitCode::from(2))
+            }
+        }
+    } else if cmd == "candidates" {
+        if args.len() != 3 {
+            print_usage(&mut out)?;
+            return Ok(ExitCode::from(2));
+        }
+        match agent_policy::candidates(args[2].as_str()) {
+            Ok(v) => {
+                write_line(&mut out, v.as_str())?;
+                Ok(ExitCode::SUCCESS)
+            }
+            Err(e) => {
+                print_err(&mut out, e.as_str())?;
+                Ok(ExitCode::from(2))
+            }
+        }
+    } else if cmd == "needs-token" {
+        if args.len() != 4 {
+            print_usage(&mut out)?;
+            return Ok(ExitCode::from(2));
+        }
+        match agent_policy::needs_token(args[2].as_str(), args[3].as_str()) {
+            Ok(true) => {
+                write_line(&mut out, "1")?;
+                Ok(ExitCode::SUCCESS)
+            }
+            Ok(false) => {
+                write_line(&mut out, "0")?;
+                Ok(ExitCode::SUCCESS)
+            }
+            Err(e) => {
+                print_err(&mut out, e.as_str())?;
+                Ok(ExitCode::from(2))
+            }
+        }
+    } else if cmd == "classify-error" {
+        if args.len() < 3 {
+            print_usage(&mut out)?;
+            return Ok(ExitCode::from(2));
+        }
+        let msg = join_from(&args, 2);
+        let v = agent_policy::classify_error(msg.as_str());
+        write_line(&mut out, v.as_str())?;
+        Ok(ExitCode::SUCCESS)
+    } else if cmd == "is-auth-error" {
+        if args.len() < 3 {
+            print_usage(&mut out)?;
+            return Ok(ExitCode::from(2));
+        }
+        let msg = join_from(&args, 2);
+        let v = if agent_policy::is_auth_error(msg.as_str()) { "1" } else { "0" };
+        write_line(&mut out, v)?;
+        Ok(ExitCode::SUCCESS)
+    } else if cmd == "is-unknown-method" {
+        if args.len() < 3 {
+            print_usage(&mut out)?;
+            return Ok(ExitCode::from(2));
+        }
+        let msg = join_from(&args, 2);
+        let v = if agent_policy::is_unknown_method(msg.as_str()) { "1" } else { "0" };
+        write_line(&mut out, v)?;
+        Ok(ExitCode::SUCCESS)
+    } else if cmd == "challenge-message" {
+        if args.len() != 6 {
+            print_usage(&mut out)?;
+            return Ok(ExitCode::from(2));
+        }
+        let v = agent_policy::challenge_message(
+            args[2].as_str(),
+            args[3].as_str(),
+            args[4].as_str(),
+            args[5].as_str(),
+        );
+        write_line(&mut out, v.as_str())?;
+        Ok(ExitCode::SUCCESS)
+    } else if cmd == "clean-token" {
+        if args.len() < 3 {
+            print_usage(&mut out)?;
+            return Ok(ExitCode::from(2));
+        }
+        let raw = join_from(&args, 2);
+        let v = agent_policy::clean_token(raw.as_str());
+        write_line(&mut out, v.as_str())?;
+        Ok(ExitCode::SUCCESS)
+    } else if cmd == "run-api" {
+        if args.len() != 3 {
+            print_usage(&mut out)?;
+            return Ok(ExitCode::from(2));
+        }
+        match agent_policy::run_api(args[2].as_str()) {
+            Ok(v) => {
+                write_line(&mut out, v.as_str())?;
+                Ok(ExitCode::SUCCESS)
+            }
+            Err(e) => {
+                print_err(&mut out, e.as_str())?;
+                Ok(ExitCode::from(2))
+            }
+        }
+    } else if cmd == "run-api-fallback" {
+        if args.len() != 4 {
+            print_usage(&mut out)?;
+            return Ok(ExitCode::from(2));
+        }
+        match agent_policy::run_api_fallback(args[2].as_str(), args[3].as_str()) {
+            Ok(v) => {
+                write_line(&mut out, v.as_str())?;
+                Ok(ExitCode::SUCCESS)
+            }
+            Err(e) => {
+                print_err(&mut out, e.as_str())?;
+                Ok(ExitCode::from(2))
+            }
+        }
+    } else if cmd == "looks-like-base64" {
+        if args.len() < 3 {
+            print_usage(&mut out)?;
+            return Ok(ExitCode::from(2));
+        }
+        let text = join_from(&args, 2);
+        let v = if agent_policy::looks_like_base64(text.as_str()) { "1" } else { "0" };
+        write_line(&mut out, v)?;
+        Ok(ExitCode::SUCCESS)
+    } else if cmd == "version-from-filename" {
+        if args.len() != 4 {
+            print_usage(&mut out)?;
+            return Ok(ExitCode::from(2));
+        }
+        match agent_policy::version_from_filename(args[2].as_str(), args[3].as_str()) {
+            Some(v) => {
+                write_line(&mut out, v.as_str())?;
+                Ok(ExitCode::SUCCESS)
+            }
+            None => {
+                write_line(&mut out, "-")?;
+                Ok(ExitCode::SUCCESS)
+            }
+        }
+    } else if cmd == "selftest" {
+        let checks = agent_policy::selftest();
+        let mut passed = 0;
+        let mut failed = 0;
+        for (name, ok) in checks.iter() {
+            if *ok {
+                let line = format!("PASS {}", name);
+                write_line(&mut out, line.as_str())?;
+                passed += 1;
+            } else {
+                let line = format!("FAIL {}", name);
+                write_line(&mut out, line.as_str())?;
+                failed += 1;
+            }
+        }
+        let summary =
+            format!("vectors: {} passed, {} failed, {} total", passed, failed, passed + failed);
+        write_line(&mut out, summary.as_str())?;
+        if failed == 0 {
+            Ok(ExitCode::SUCCESS)
+        } else {
+            Ok(ExitCode::from(1))
+        }
+    } else {
+        print_usage(&mut out)?;
+        Ok(ExitCode::from(2))
+    }
+}

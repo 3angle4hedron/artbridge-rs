@@ -8,8 +8,16 @@ craft-bridge (bin)
   ├─ client.rs    loopback-only TCP client, per-shape handshake, fallback order
   ├─ launch.rs    AppImage extraction, open (window + --control + token), -cli wrapper
   ├─ state.rs     ~/.cache/craft-bridge/state/<app>.json
+  ├─ policy.rs    pure decisions (Rust twin of rattle/core/src/agent_policy.rt)
   └─ main.rs      clap CLI: apps | open | call | methods | run | shot | cli
 ```
+
+The pure decisions — `--auth` parsing, auth-shape candidate order, token requirement, error
+classification, run-API fallback, challenge message, token cleaning, base64 detection and
+AppImage version parsing — live in `rattle/core/src/agent_policy.rt` with a Rust twin in
+`rattle/twin/src/policy.rs`. `src/lib.rs` includes that twin via `#[path]`, so the CLI and
+the Rattle core share one spec; `rattle/check.sh` pins it with golden vectors and a
+differential sweep.
 
 ## Data flow
 

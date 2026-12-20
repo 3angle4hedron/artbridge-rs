@@ -122,17 +122,12 @@ pub fn parse_reply(line: &str) -> Result<Reply, BridgeError> {
 
 /// True when the error text is an authentication failure.
 pub fn is_auth_error(message: &str) -> bool {
-    let m = message.to_ascii_lowercase();
-    m.contains("unauthorized")
-        || m.contains("authenticate first")
-        || m.contains("authentication required")
-        || m.contains("authentication failed")
-        || m.contains("already authenticated")
+    crate::policy::is_auth_error(message)
 }
 
 /// True when the error text says the method does not exist.
 pub fn is_unknown_method(message: &str) -> bool {
-    message.to_ascii_lowercase().contains("unknown method")
+    crate::policy::is_unknown_method(message)
 }
 
 /// Map a failed reply to a typed error.

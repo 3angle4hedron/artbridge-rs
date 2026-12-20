@@ -133,9 +133,12 @@ cargo install --path . --locked   # binary only, no plugin/skill
 
 ```sh
 cargo test --locked               # unit tests plus the mock control server; real-probe tests skip when the apps are absent
+./rattle/check.sh                 # Rattle core vs Rust twin: selftest, golden vectors, differential sweep
 ```
 
-CI (`.github/workflows/ci.yml`) runs the same `cargo test --locked` on Linux.
+CI (`.github/workflows/ci.yml`) runs the same `cargo test --locked` on Linux. The Rattle core
+(`rattle/`) is built without proofs (`--unproved`) and claims no proof; `rattle/check.sh` needs
+the Rattle toolchain under `~/.local/share/rattle-toolchain/rattle-main` (or `RATTLE_HOME`).
 
 ## The auth table
 
@@ -227,9 +230,10 @@ src/client.rs    loopback client, per-shape handshakes, fallback
 src/launch.rs    extract + open + cli wrapper
 src/state.rs     last-opened state per app
 src/main.rs      clap CLI
+rattle/          pure decision core (Rattle), Rust twin, golden vectors, check.sh
 plugin/          Hermes plugin (plugin.yaml, __init__.py, rustadobe_plugin.py, dashboard/)
 skills/rust-adobe/SKILL.md
-tests/           control_mock.rs (mock server), real_probe.rs (ignored, Xvfb :97)
+tests/           control_mock.rs (mock server), real_probe.rs (ignored, Xvfb :97), rattle_policy.rs
 ```
 
 ## Credits

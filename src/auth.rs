@@ -29,7 +29,7 @@ pub fn challenge_message(
     client_nonce: &str,
     server_nonce: &str,
 ) -> String {
-    format!("{label} {role}\n{client_nonce}\n{server_nonce}")
+    crate::policy::challenge_message(label, role, client_nonce, server_nonce)
 }
 
 /// Proof for the challenge handshake. `role` is `server` (what the app must send) or
@@ -78,7 +78,7 @@ pub fn challenge_label(spec: &AppSpec) -> String {
 
 /// Trim a token read from a file (drops newline, whitespace, optional quotes).
 pub fn clean_token(raw: &str) -> String {
-    raw.trim().trim_matches('"').trim_matches('\'').trim().to_string()
+    crate::policy::clean_token(raw)
 }
 
 /// Read a token file (max 4 KiB) and clean it.

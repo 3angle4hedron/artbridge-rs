@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased
+
+- Rattle pure decision core (`rattle/core/src/agent_policy.rt`) for `--auth` parsing, auth-shape
+  candidate order, token requirement, error classification, run-API fallback, challenge message,
+  token cleaning, base64 detection and AppImage version parsing; Rust twin in `rattle/twin/`
+  shared with `src/lib.rs` via `#[path]`, golden vectors, differential sweep and `rattle/check.sh`.
+- `tests/rattle_policy.rs`: golden-vector, randomized differential and library-vs-policy checks.
+
 ## v0.1.0 — 2026-12-18
 
 - `craft-bridge` CLI: `apps`, `open`, `call`, `methods`, `run`, `shot`, `cli`.
