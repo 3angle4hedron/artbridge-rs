@@ -1,8 +1,8 @@
 #!/bin/sh
 # Install craft-bridge: the Rust binary (~/.local/bin/craft-bridge), its skill
-# (~/.agents/skills/creative/rust-adobe/SKILL.md) and the Hermes plugin
-# (~/.hermes/plugins/rustadobe/). Safe to run again. PREFIX overrides ~/.local, SKILLS_DIR
-# overrides the skill folder, HERMES_HOME overrides ~/.hermes, --no-plugin skips the plugin.
+# (~/.agents/skills/creative/rust-adobe/SKILL.md) and the Lobotomy plugin
+# (~/.lobotomy/plugins/rustadobe/). Safe to run again. PREFIX overrides ~/.local, SKILLS_DIR
+# overrides the skill folder, LOBOTOMY_HOME overrides ~/.lobotomy, --no-plugin skips the plugin.
 #
 # Builds with cargo when available; otherwise (or if the build fails) downloads the Linux x86_64
 # release binary of this version and verifies it against the release's SHA256SUMS.txt.
@@ -10,8 +10,8 @@ set -eu
 here=$(cd "$(dirname "$0")" && pwd)
 prefix=${PREFIX:-$HOME/.local}
 skill_dir=${SKILLS_DIR:-$HOME/.agents/skills/creative/rust-adobe}
-hermes_home=${HERMES_HOME:-$HOME/.hermes}
-plugin_dir="$hermes_home/plugins/rustadobe"
+lobotomy_home=${LOBOTOMY_HOME:-$HOME/.lobotomy}
+plugin_dir="$lobotomy_home/plugins/rustadobe"
 with_plugin=1
 for arg in "$@"; do
   case "$arg" in
@@ -75,4 +75,4 @@ if [ "$with_plugin" = 1 ]; then
   echo "installed plugin: $plugin_dir"
 fi
 
-echo "next: add rustadobe to plugins.enabled if your Hermes profile lists plugins explicitly, then run: craft-bridge apps"
+echo "next: add rustadobe to plugins.enabled if your Lobotomy profile lists plugins explicitly, then run: craft-bridge apps"
