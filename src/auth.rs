@@ -1,7 +1,8 @@
 //! Auth primitives: HMAC-SHA256 challenge proofs, token files (0600), token discovery.
 
 use std::fs::{self, OpenOptions};
-use std::io::{Read, Write};
+use std::io::Write;
+#[cfg(unix)]
 use std::os::unix::fs::{OpenOptionsExt, PermissionsExt};
 use std::path::{Path, PathBuf};
 
@@ -62,12 +63,11 @@ pub fn proofs_equal(a: &str, b: &str) -> bool {
     diff == 0
 }
 
-/// Random lowercase hex from `/dev/urandom` (no rand dependency).
+/// Random lowercase hex from the OS random source (all platforms).
 pub fn random_hex(bytes: usize) -> Result<String, BridgeError> {
     let mut buf = vec![0u8; bytes];
-    let mut f = fs::File::open("/dev/urandom")
-        .map_err(|e| BridgeError::Io(format!("open /dev/urandom: {e}")))?;
-    f.read_exact(&mut buf).map_err(|e| BridgeError::Io(format!("read /dev/urandom: {e}")))?;
+    getrandom::getrandom(&mut buf)
+        .map_err(|e| BridgeError::Io(format!("OS random source: {e}")))?;
     Ok(hex::encode(buf))
 }
 
@@ -102,22 +102,24 @@ pub fn read_token_file(path: &Path) -> Result<String, BridgeError> {
 }
 
 /// Write a token file with mode 0600 (parent directories 0700).
+/// Windows has no mode bits: the file inherits the user profile ACL.
 pub fn write_token_file(path: &Path, token: &str) -> Result<(), BridgeError> {
     if let Some(parent) = path.parent() {
         fs::create_dir_all(parent)
             .map_err(|e| BridgeError::Io(format!("mkdir {}: {e}", parent.display())))?;
+        #[cfg(unix)]
         let _ = fs::set_permissions(parent, fs::Permissions::from_mode(0o700));
     }
-    let mut f = OpenOptions::new()
-        .create(true)
-        .write(true)
-        .truncate(true)
-        .mode(0o600)
-        .open(path)
-        .map_err(|e| BridgeError::Io(format!("open {}: {e}", path.display())))?;
+    let mut opts = OpenOptions::new();
+    opts.create(true).write(true).truncate(true);
+    #[cfg(unix)]
+    opts.mode(0o600);
+    let mut f =
+        opts.open(path).map_err(|e| BridgeError::Io(format!("open {}: {e}", path.display())))?;
     writeln!(f, "{token}")
         .map_err(|e| BridgeError::Io(format!("write {}: {e}", path.display())))?;
     // Existing files keep their old mode through OpenOptions; force 0600.
+    #[cfg(unix)]
     fs::set_permissions(path, fs::Permissions::from_mode(0o600))
         .map_err(|e| BridgeError::Io(format!("chmod {}: {e}", path.display())))?;
     Ok(())
@@ -363,12 +365,13 @@ mod tests {
         let (env, base) = tmp_env("tokfile");
         let p = env.cache_dir.join("tokens/cadcraft-4601.token");
         write_token_file(&p, "abc123").unwrap();
-        let mode = fs::metadata(&p).unwrap().permissions().mode() & 0o777;
-        assert_eq!(mode, 0o600);
+        #[cfg(unix)]
+        assert_eq!(fs::metadata(&p).unwrap().permissions().mode() & 0o777, 0o600);
         assert_eq!(read_token_file(&p).unwrap(), "abc123");
         // Re-writing keeps 0600 and replaces content.
         write_token_file(&p, "def456").unwrap();
         assert_eq!(read_token_file(&p).unwrap(), "def456");
+        #[cfg(unix)]
         assert_eq!(fs::metadata(&p).unwrap().permissions().mode() & 0o777, 0o600);
         let _ = fs::remove_dir_all(base);
     }
